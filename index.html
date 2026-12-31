@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b12">
+  <meta name="description" content="Discover music hooks, submit your Reel, and follow creator challenges on HookMusic.in.">
+  <title>HOOKMUSIC.IN — Music Hook Launchpad</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0b12;
+      --card: #151522;
+      --card-light: #1e1e30;
+      --primary: #ff2e63;
+      --secondary: #08d9d6;
+      --accent: #ffc857;
+      --text: #fff;
+      --muted: #a0a0b8;
+      --border: #2a2a40;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 3px;
+    }
+    .container { width: min(1100px, calc(100% - 40px)); margin-inline: auto; }
+    .site-header {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 12px max(20px, calc((100% - 1100px) / 2));
+      background: rgb(11 11 18 / 92%); border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .logo { white-space: nowrap; color: var(--secondary); font-size: 1.25rem; font-weight: 850; letter-spacing: .04em; }
+    .logo span { color: var(--primary); }
+    nav { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; font-size: .9rem; }
+    nav a:hover { color: var(--secondary); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 42px; padding: 10px 18px; border: 1px solid transparent;
+      border-radius: 9px; color: #fff; font-weight: 700; cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, opacity .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover { opacity: .9; }
+    .btn-outline { background: var(--card); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--secondary); }
+    .btn-admin { min-height: 36px; padding: 6px 11px; color: var(--accent); background: var(--card-light); border-color: var(--border); }
+    .hero {
+      padding: 72px 20px 52px; text-align: center;
+      background: radial-gradient(ellipse at 50% 0, #28153e 0, var(--bg) 68%);
+    }
+    .badge, .tag {
+      display: inline-block; border-radius: 999px; padding: 5px 11px;
+      font-size: .78rem; font-weight: 750;
+    }
+    .badge { margin-bottom: 17px; color: var(--primary); background: rgb(255 46 99 / 13%); border: 1px solid rgb(255 46 99 / 35%); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 780px; margin: 0 auto 15px; font-size: clamp(2.2rem, 5vw, 3.5rem); line-height: 1.12; letter-spacing: -.035em; }
+    .hero p { max-width: 680px; margin: 0 auto 25px; color: var(--muted); font-size: 1.05rem; }
+    .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 42px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 850px; margin: auto; }
+    .stat, .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+    .stat { padding: 16px; }
+    .stat strong { display: block; color: var(--secondary); font-size: 1.5rem; }
+    .stat span { color: var(--muted); font-size: .84rem; }
+    section { padding: 52px 0; }
+    .section-heading { margin-bottom: 22px; }
+    .section-heading h2 { margin-bottom: 5px; font-size: clamp(1.55rem, 3vw, 2rem); }
+    .section-heading p { margin-bottom: 0; color: var(--muted); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card { position: relative; padding: 21px; }
+    .card h3 { margin-bottom: 6px; font-size: 1.12rem; }
+    .card p { margin-bottom: 12px; color: var(--muted); font-size: .91rem; }
+    .song-card { display: flex; min-height: 100%; flex-direction: column; align-items: flex-start; }
+    .song-card .btn { margin-top: auto; }
+    .tag { margin-bottom: 11px; color: var(--secondary); background: rgb(8 217 214 / 12%); }
+    .prize { display: block; margin: 0 0 14px; color: var(--accent); font-weight: 750; }
+    .muted { color: var(--muted); }
+    .steps { counter-reset: step; }
+    .step-number {
+      display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 13px;
+      border-radius: 50%; color: var(--secondary); background: rgb(8 217 214 / 12%); font-weight: 800;
+    }
+    .form-card { padding: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; margin-bottom: 5px; color: var(--muted); font-size: .87rem; }
+    input, select {
+      width: 100%; min-height: 44px; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);
+    }
+    input::placeholder { color: #77778c; }
+    .form-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+    .notice { min-height: 1.5em; margin-top: 12px; color: var(--secondary); font-size: .9rem; }
+    .feed { display: grid; gap: 10px; }
+    .feed-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 13px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg);
+    }
+    .feed-item p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .pill { flex: 0 0 auto; padding: 4px 8px; border-radius: 5px; color: var(--accent); background: rgb(255 200 87 / 13%); font-size: .77rem; }
+    .price { margin: 11px 0; font-size: 2rem; font-weight: 850; }
+    .price small { color: var(--muted); font-size: .88rem; font-weight: 400; }
+    .features { margin: 14px 0 20px; padding: 0; list-style: none; color: var(--muted); font-size: .9rem; }
+    .features li { margin: 7px 0; }
+    .features li::before { content: "✓"; margin-right: 8px; color: var(--secondary); font-weight: 800; }
+    .popular { position: absolute; top: -11px; right: 15px; padding: 3px 10px; border-radius: 20px; color: #111; background: var(--accent); font-size: .75rem; font-weight: 850; }
+    .faq details { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .faq summary { cursor: pointer; font-weight: 700; }
+    .faq details p { margin: 9px 0 0; color: var(--muted); }
+    footer { padding: 27px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; text-align: center; }
+    footer p { margin: 5px 0; }
+    .modal[hidden] { display: none; }
+    .modal { position: fixed; inset: 0; z-index: 20; overflow-y: auto; padding: 24px 14px; background: rgb(0 0 0 / 82%); }
+    .modal-content { width: min(650px, 100%); margin: 0 auto; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .modal-header h2 { margin: 0; font-size: 1.2rem; }
+    .admin-box { margin-top: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+    .admin-box h3 { margin-bottom: 6px; color: var(--secondary); font-size: 1rem; }
+    .admin-box > p { color: var(--muted); font-size: .84rem; }
+    .admin-box .form-group:last-of-type { margin-bottom: 10px; }
+    .admin-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 780px) {
+      .site-header { align-items: flex-start; flex-direction: column; }
+      nav { justify-content: flex-start; gap: 10px 14px; }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .container { width: min(100% - 28px, 1100px); }
+      .hero { padding-top: 50px; }
+      .stats { grid-template-columns: 1fr; gap: 9px; }
+      .grid-3, .grid-2, .form-grid { grid-template-columns: 1fr; }
+      section { padding: 38px 0; }
+      .feed-item { align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="#" aria-label="HookMusic home">HOOK<span>MUSIC</span>.IN</a>
+    <nav aria-label="Main navigation">
+      <a href="#live-hooks">Live Hooks</a>
+      <a href="#submit-portal">Submit a Reel</a>
+      <a href="#winners-wall">Winners</a>
+      <a href="#singers-pricing">For Singers</a>
+      <button class="btn btn-admin" type="button" data-open-admin>⚙ Admin</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="badge">🇮🇳 India's Curated Music Hook Launchpad</span>
+      <h1>Turn signed songs into your next 15-second Reel trend</h1>
+      <p>Pick a featured track, create your Reel, and submit it for review. Selected creators may be invited to collaborate with <strong>@hookmusic.in</strong>.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#live-hooks">🎧 Explore active hooks</a>
+        <a class="btn btn-outline" href="#submit-portal">Submit your Reel</a>
+      </div>
+      <div class="stats" aria-label="Program highlights">
+        <div class="stat"><strong>15 sec</strong><span>Make the hook yours</span></div>
+        <div class="stat"><strong>Weekly</strong><span>Featured creator picks</span></div>
+        <div class="stat"><strong>Open</strong><span>To creators across India</span></div>
+      </div>
+    </section>
+
+    <div class="container">
+      <section id="live-hooks">
+        <div class="section-heading">
+          <h2>🎵 Live hooks</h2>
+          <p>Choose a track and make an original Reel. Challenge details and eligibility may vary by song.</p>
+        </div>
+        <div id="songList" class="grid-3" aria-live="polite"></div>
+      </section>
+
+      <section aria-labelledby="how-title">
+        <div class="section-heading">
+          <h2 id="how-title">How it works</h2>
+          <p>Three simple steps from discovering a hook to sharing your entry.</p>
+        </div>
+        <div class="grid-3 steps">
+          <article class="card"><div class="step-number">1</div><h3>Pick a song</h3><p>Choose one of the active hooks and read its challenge details.</p></article>
+          <article class="card"><div class="step-number">2</div><h3>Create your Reel</h3><p>Use the official audio in the social app and post an original take.</p></article>
+          <article class="card"><div class="step-number">3</div><h3>Submit for review</h3><p>Share your public Reel link below. The team can review eligible entries.</p></article>
+        </div>
+      </section>
+
+      <section id="submit-portal">
+        <div class="section-heading">
+          <h2>📩 Submit & track</h2>
+          <p>Send your public Reel link for consideration. Submission here is a local demo and does not reach HookMusic.</p>
+        </div>
+        <div class="grid-2">
+          <form id="submissionForm" class="card form-card">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="creatorName">Your name</label>
+                <input id="creatorName" name="creatorName" autocomplete="name" maxlength="80" required>
+              </div>
+              <div class="form-group">
+                <label for="creatorHandle">Instagram handle</label>
+                <input id="creatorHandle" name="creatorHandle" placeholder="@yourhandle" maxlength="31" required>
+              </div>
+              <div class="form-group">
+                <label for="songSelect">Featured song</label>
+                <select id="songSelect" name="song" required></select>
+              </div>
+              <div class="form-group">
+                <label for="reelUrl">Public Reel URL</label>
+                <input id="reelUrl" name="reelUrl" type="url" placeholder="https://www.instagram.com/reel/…" required>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Save demo entry</button>
+            <p class="form-note">Demo entries are saved only in this browser. Don't submit private information.</p>
+            <p id="submissionNotice" class="notice" role="status" aria-live="polite"></p>
+          </form>
+          <aside class="card">
+            <h3>Before you submit</h3>
+            <p>Keep your Reel public while it is being considered, use the featured song's official audio, and make sure you have permission to use any other material in your video.</p>
+            <p>Views and engagement can change over time. Any rewards, selection criteria, payment timing, and collaboration offers should be confirmed in the official challenge terms.</p>
+            <p class="muted">This sample page does not determine winners, verify social metrics, or make payment promises.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="winners-wall">
+        <div class="section-heading">
+          <h2>🏆 Winners wall</h2>
+          <p>Recent announcements. Names shown here are sample demo content.</p>
+        </div>
+        <div id="winnerList" class="feed" aria-live="polite"></div>
+      </section>
+
+      <section id="singers-pricing">
+        <div class="section-heading">
+          <h2>🎙 For singers & music teams</h2>
+          <p>Explore a sample promotional listing concept for artists and rights holders.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <h3>Starter listing</h3><div class="price">₹999 <small>/ campaign*</small></div>
+            <p>For a focused song-hook launch.</p>
+            <ul class="features"><li>One featured song card</li><li>Challenge brief placement</li><li>Creator submission window</li></ul>
+            <a class="btn btn-outline" href="mailto:hello@hookmusic.in?subject=Starter%20listing">Enquire</a>
+          </article>
+          <article class="card">
+            <span class="popular">FEATURED</span>
+            <h3>Creator spotlight</h3><div class="price">Let's talk</div>
+            <p>For teams seeking a coordinated creator campaign.</p>
+            <ul class="features"><li>Campaign planning discussion</li><li>Brief and deliverable alignment</li><li>Availability subject to review</li></ul>
+            <a class="btn btn-primary" href="mailto:hello@hookmusic.in?subject=Creator%20spotlight">Contact the team</a>
+          </article>
+          <article class="card">
+            <h3>Rights & licensing</h3><div class="price">Custom</div>
+            <p>Have a catalog or licensing question?</p>
+            <ul class="features"><li>Discuss ownership and permissions</li><li>Confirm usage before any campaign</li><li>Written terms required</li></ul>
+            <a class="btn btn-outline" href="mailto:hello@hookmusic.in?subject=Rights%20and%20licensing">Get in touch</a>
+          </article>
+        </div>
+        <p class="form-note">*Illustrative price only. This demo does not sell services or process payments. Confirm actual pricing, scope, rights, and terms directly with the operator.</p>
+      </section>
+
+      <section class="faq" aria-labelledby="faq-title">
+        <div class="section-heading"><h2 id="faq-title">Quick answers</h2></div>
+        <details><summary>Is my submission sent to HookMusic?</summary><p>No. This single-file demo stores entries in your browser only. A real submission service needs a secure backend and a published privacy notice.</p></details>
+        <details><summary>Does submitting guarantee a collaboration or prize?</summary><p>No. This demo makes no selection or reward guarantees. Check the official challenge terms and eligibility requirements before participating.</p></details>
+        <details><summary>Can I connect a Google Sheet?</summary><p>The demo admin panel can save a URL locally for reference, but it does not send data to that URL. A production integration should use a trusted backend and explicit data-handling safeguards.</p></details>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p><strong>HOOKMUSIC.IN</strong> — Music discovery and creator campaigns.</p>
+      <p>Demo only. Verify official terms, rights, eligibility, and payment details before participating.</p>
+    </div>
+  </footer>
+
+  <div id="adminModal" class="modal" hidden>
+    <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <div class="modal-header">
+        <h2 id="adminTitle">⚙ Local demo controls</h2>
+        <button class="btn btn-outline" type="button" data-close-admin aria-label="Close admin controls">Close ✕</button>
+      </div>
+      <p class="muted">Changes are stored only in this browser. This panel has no authentication and is not suitable for production administration.</p>
+      <div class="admin-box">
+        <h3>Google Sheet URL (reference only)</h3>
+        <p>Saved locally for reference; no data is sent to this URL.</p>
+        <div class="form-group"><label class="sr-only" for="sheetUrlInput">Google Sheet or Apps Script URL</label><input id="sheetUrlInput" type="url" placeholder="https://…"></div>
+        <button id="saveSheetUrl" class="btn btn-primary" type="button">Save URL</button>
+        <p id="sheetNotice" class="notice" role="status"></p>
+      </div>
+      <form id="newSongForm" class="admin-box">
+        <h3>Add a song</h3>
+        <div class="form-group"><label for="newSongTitle">Song title & artist</label><input id="newSongTitle" maxlength="100" required></div>
+        <div class="form-group"><label for="newSongPrize">Challenge note</label><input id="newSongPrize" maxlength="100" placeholder="e.g., Featured creator picks" required></div>
+        <div class="form-group"><label for="newSongAudio">Official audio URL</label><input id="newSongAudio" type="url" placeholder="https://…" required></div>
+        <button class="btn btn-primary" type="submit">Publish in this browser</button>
+      </form>
+      <form id="newWinnerForm" class="admin-box">
+        <h3>Add a winner announcement</h3>
+        <div class="form-group"><label for="winHandle">Creator handle</label><input id="winHandle" maxlength="31" placeholder="@username" required></div>
+        <div class="form-group"><label for="winNote">Announcement note</label><input id="winNote" maxlength="100" placeholder="e.g., Featured creator" required></div>
+        <div class="admin-actions">
+          <button class="btn btn-primary" type="submit">Add announcement</button>
+          <button id="exportCsv" class="btn btn-outline" type="button">⬇ Export local entries CSV</button>
+        </div>
+      </form>
+      <p id="adminNotice" class="notice" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "hookmusic-demo-v1";
+      const defaultState = {
+        songs: [
+          { title: "Tera Nasha — Kabir", note: "Featured hook · creator picks", audio: "" },
+          { title: "Raat Ki Baat — Aanya", note: "New release · open challenge", audio: "" },
+          { title: "Dil Se — The Blue Notes", note: "Acoustic hook · open challenge", audio: "" }
+        ],
+        winners: [
+          { handle: "@creator_one", note: "Sample announcement · replace with verified details" },
+          { handle: "@creator_two", note: "Sample announcement · replace with verified details" }
+        ],
+        entries: [],
+        sheetUrl: ""
+      };
+      const $ = (selector) => document.querySelector(selector);
+      const clone = (value) => JSON.parse(JSON.stringify(value));
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (!stored) return clone(defaultState);
+          const value = JSON.parse(stored);
+          if (!value || !Array.isArray(value.songs) || !Array.isArray(value.winners) || !Array.isArray(value.entries)) {
+            throw new Error("Saved demo data has an unexpected format.");
+          }
+          return { ...clone(defaultState), ...value };
+        } catch (error) {
+          console.error("Could not load HookMusic demo data:", error);
+          return clone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          return true;
+        } catch (error) {
+          console.error("Could not save HookMusic demo data:", error);
+          return false;
+        }
+      }
+
+      function safeHttpsUrl(value) {
+        try {
+          const url = new URL(value);
+          return url.protocol === "https:" ? url.href : "";
+        } catch {
+          return "";
+        }
+      }
+
+      function make(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+      }
+
+      function renderSongs() {
+        const list = $("#songList");
+        const select = $("#songSelect");
+        list.replaceChildren();
+        select.replaceChildren();
+        state.songs.forEach((song, index) => {
+          const article = make("article", "card song-card");
+          article.append(make("span", "tag", "LIVE HOOK"));
+          article.append(make("h3", "", song.title));
+          article.append(make("p", "", song.note));
+          if (song.audio && safeHttpsUrl(song.audio)) {
+            const audioLink = make("a", "btn btn-outline", "Open official audio ↗");
+            audioLink.href = safeHttpsUrl(song.audio);
+            audioLink.target = "_blank";
+            audioLink.rel = "noopener noreferrer";
+            article.append(audioLink);
+          } else {
+            article.append(make("span", "muted", "Audio link to be announced"));
+          }
+          list.append(article);
+          const option = make("option", "", song.title);
+          option.value = String(index);
+          select.append(option);
+        });
+        if (!state.songs.length) {
+          list.append(make("p", "muted", "No active songs yet."));
+          select.append(make("option", "", "No songs available"));
+          select.disabled = true;
+        } else {
+          select.disabled = false;
+        }
+      }
+
+      function renderWinners() {
+        const list = $("#winnerList");
+        list.replaceChildren();
+        if (!state.winners.length) {
+          list.append(make("p", "muted", "No winner announcements yet."));
+          return;
+        }
+        state.winners.forEach((winner) => {
+          const item = make("article", "feed-item");
+          const details = document.createElement("div");
+          details.append(make("strong", "", winner.handle));
+          details.append(make("p", "", winner.note));
+          item.append(details, make("span", "pill", "Announcement"));
+          list.append(item);
+        });
+      }
+
+      function openAdmin() {
+        $("#adminModal").hidden = false;
+        $("#adminModal").querySelector("[data-close-admin]").focus();
+      }
+
+      function closeAdmin() {
+        $("#adminModal").hidden = true;
+        document.querySelector("[data-open-admin]").focus();
+      }
+
+      document.querySelector("[data-open-admin]").addEventListener("click", openAdmin);
+      document.querySelector("[data-close-admin]").addEventListener("click", closeAdmin);
+      $("#adminModal").addEventListener("click", (event) => {
+        if (event.target === $("#adminModal")) closeAdmin();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !$("#adminModal").hidden) closeAdmin();
+      });
+
+      $("#submissionForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const notice = $("#submissionNotice");
+        const data = new FormData(event.currentTarget);
+        const handle = String(data.get("creatorHandle")).trim();
+        const reelUrl = safeHttpsUrl(String(data.get("reelUrl")).trim());
+        if (!/^@?[A-Za-z0-9._]{1,30}$/.test(handle) || !reelUrl) {
+          notice.textContent = "Enter a valid Instagram handle and an HTTPS Reel URL.";
+          return;
+        }
+        state.entries.push({
+          name: String(data.get("creatorName")).trim(),
+          handle: handle.startsWith("@") ? handle : `@${handle}`,
+          song: state.songs[Number(data.get("song"))]?.title || "",
+          reelUrl,
+          submittedAt: new Date().toISOString()
+        });
+        if (!saveState()) {
+          state.entries.pop();
+          notice.textContent = "Could not save this entry in browser storage.";
+          return;
+        }
+        event.currentTarget.reset();
+        notice.textContent = "Demo entry saved in this browser only.";
+      });
+
+      $("#saveSheetUrl").addEventListener("click", () => {
+        const url = safeHttpsUrl($("#sheetUrlInput").value.trim());
+        if (!url) {
+          $("#sheetNotice").textContent = "Enter a valid HTTPS URL.";
+          return;
+        }
+        state.sheetUrl = url;
+        $("#sheetNotice").textContent = saveState()
+          ? "URL saved locally. No data will be sent to it."
+          : "Could not save the URL in browser storage.";
+      });
+
+      $("#newSongForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const title = $("#newSongTitle").value.trim();
+        const note = $("#newSongPrize").value.trim();
+        const audio = safeHttpsUrl($("#newSongAudio").value.trim());
+        if (!title || !note || !audio) {
+          $("#adminNotice").textContent = "Enter a title, challenge note, and valid HTTPS audio URL.";
+          return;
+        }
+        state.songs.push({ title, note, audio });
+        if (!saveState()) {
+          state.songs.pop();
+          $("#adminNotice").textContent = "Could not save the song in browser storage.";
+          return;
+        }
+        renderSongs();
+        event.currentTarget.reset();
+        $("#adminNotice").textContent = "Song added to this browser's demo.";
+      });
+
+      $("#newWinnerForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const rawHandle = $("#winHandle").value.trim();
+        if (!/^@?[A-Za-z0-9._]{1,30}$/.test(rawHandle)) {
+          $("#adminNotice").textContent = "Enter a valid Instagram handle.";
+          return;
+        }
+        const winner = {
+          handle: rawHandle.startsWith("@") ? rawHandle : `@${rawHandle}`,
+          note: $("#winNote").value.trim()
+        };
+        state.winners.unshift(winner);
+        if (!saveState()) {
+          state.winners.shift();
+          $("#adminNotice").textContent = "Could not save the announcement in browser storage.";
+          return;
+        }
+        renderWinners();
+        event.currentTarget.reset();
+        $("#adminNotice").textContent = "Announcement added to this browser's demo.";
+      });
+
+      $("#exportCsv").addEventListener("click", () => {
+        const fields = ["name", "handle", "song", "reelUrl", "submittedAt"];
+        const escapeCsv = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+        const rows = [fields.map(escapeCsv).join(",")];
+        state.entries.forEach((entry) => rows.push(fields.map((field) => escapeCsv(entry[field])).join(",")));
+        const blob = new Blob([`\uFEFF${rows.join("\r\n")}`], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "hookmusic-demo-entries.csv";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        $("#adminNotice").textContent = `${state.entries.length} local demo entr${state.entries.length === 1 ? "y" : "ies"} exported.`;
+      });
+
+      $("#sheetUrlInput").value = state.sheetUrl || "";
+      renderSongs();
+      renderWinners();
+    })();
+  </script>
+</body>
+</html>
